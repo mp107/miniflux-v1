@@ -1,4 +1,4 @@
-<phpunit stopOnError="true" stopOnFailure="true" colors="true">
+<phpunit bootstrap="bootstrap.php" stopOnError="true" stopOnFailure="true" colors="true">
     <testsuites>
         <testsuite name="Miniflux MySQL Unit Tests">
             <directory>unit</directory>
