@@ -1,0 +1,50 @@
+name: Docker
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: miniflux-legacy:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run container
+        run: |
+          docker run -d --name miniflux -p 8080:80 miniflux-legacy:test
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/ > /tmp/miniflux-home.html; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Smoke test
+        run: |
+          curl -fsS http://127.0.0.1:8080/ | grep -i "miniflux"
+          docker ps --filter name=miniflux --format '{{.Status}}' | grep -i "up"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker logs miniflux || true

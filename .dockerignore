@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+tests
+docs
+*.md
+*.markdown
+*.txt
+qodana.yaml
+.travis.yml
+docker-compose.yml
+Dockerfile
+.dockerignore
