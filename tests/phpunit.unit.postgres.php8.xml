@@ -1,0 +1,13 @@
+<phpunit bootstrap="bootstrap-php8.php" stopOnError="true" stopOnFailure="true" colors="true">
+    <testsuites>
+        <testsuite name="Miniflux Postgres Unit Tests (PHP 8)">
+            <directory>unit-php8</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <const name="DB_DRIVER" value="postgres" />
+        <const name="DB_USERNAME" value="postgres" />
+        <const name="DB_PASSWORD" value="" />
+        <const name="DB_NAME" value="miniflux_unit_test" />
+    </php>
+</phpunit>
