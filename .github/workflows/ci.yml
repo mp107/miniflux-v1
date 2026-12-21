@@ -16,10 +16,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
+        php: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
 
     env:
-      PHPUNIT: ${{ startsWith(matrix.php, '8.') && 'php phpunit-9.6.29.phar' || './vendor/bin/phpunit' }}
+      PHPUNIT: ${{ startsWith(matrix.php, '8.') && 'php phpunit-9.6.39.phar' || './vendor/bin/phpunit' }}
       PHPUNIT_CONFIG_SUFFIX: ${{ startsWith(matrix.php, '8.') && '.php8' || '' }}
 
     services:
@@ -79,7 +79,7 @@ jobs:
 
       - name: Download PHPUnit 9.6 for PHP 8.x
         if: ${{ startsWith(matrix.php, '8.') }}
-        run: curl -fsSL https://phar.phpunit.de/phpunit-9.6.29.phar -o phpunit-9.6.29.phar
+        run: curl -fsSL https://phar.phpunit.de/phpunit-9.6.39.phar -o phpunit-9.6.39.phar
 
       - name: Unit tests (SQLite)
         run: $PHPUNIT -c tests/phpunit.unit.sqlite$PHPUNIT_CONFIG_SUFFIX.xml
