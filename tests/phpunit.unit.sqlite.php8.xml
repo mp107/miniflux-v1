@@ -1,0 +1,10 @@
+<phpunit bootstrap="bootstrap-php8.php" stopOnError="true" stopOnFailure="true" colors="true">
+    <testsuites>
+        <testsuite name="Miniflux Sqlite Unit Tests (PHP 8)">
+            <directory>unit-php8</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <const name="DB_FILENAME" value=":memory:" />
+    </php>
+</phpunit>

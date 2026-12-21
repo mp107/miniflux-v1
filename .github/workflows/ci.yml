@@ -16,10 +16,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0']
+        php: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
 
     env:
-      PHPUNIT: ${{ matrix.php == '8.0' && 'php phpunit-9.5.28.phar' || './vendor/bin/phpunit' }}
+      PHPUNIT: ${{ startsWith(matrix.php, '8.') && 'php phpunit-9.6.29.phar' || './vendor/bin/phpunit' }}
+      PHPUNIT_CONFIG_SUFFIX: ${{ startsWith(matrix.php, '8.') && '.php8' || '' }}
 
     services:
       mysql:
@@ -57,7 +58,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: curl, dom, iconv, mbstring, pdo_sqlite, pdo_mysql, pdo_pgsql, tokenizer, xml
-          ini-values: date.timezone=UTC
+          ini-values: 'date.timezone=UTC, error_reporting=E_ALL & ~E_DEPRECATED'
           coverage: none
           tools: composer:2.2
 
@@ -74,21 +75,17 @@ jobs:
             ${{ runner.os }}-php-${{ matrix.php }}-composer-
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress ${{ matrix.php == '8.0' && '--ignore-platform-req=php' || '' }}
+        run: composer install --prefer-dist --no-interaction --no-progress ${{ startsWith(matrix.php, '8.') && '--ignore-platform-req=php' || '' }}
 
-      - name: Download PHPUnit 9 for PHP 8.0
-        if: ${{ matrix.php == '8.0' }}
-        run: curl -fsSL https://phar.phpunit.de/phpunit-9.5.28.phar -o phpunit-9.5.28.phar
-
-      - name: Prepare PHP 8.0 tests
-        if: ${{ matrix.php == '8.0' }}
-        run: php ci/prepare-php8-tests.php
+      - name: Download PHPUnit 9.6 for PHP 8.x
+        if: ${{ startsWith(matrix.php, '8.') }}
+        run: curl -fsSL https://phar.phpunit.de/phpunit-9.6.29.phar -o phpunit-9.6.29.phar
 
       - name: Unit tests (SQLite)
-        run: $PHPUNIT -c tests/phpunit.unit.sqlite.xml
+        run: $PHPUNIT -c tests/phpunit.unit.sqlite$PHPUNIT_CONFIG_SUFFIX.xml
 
       - name: Unit tests (MySQL)
-        run: $PHPUNIT -c tests/phpunit.unit.mysql.xml
+        run: $PHPUNIT -c tests/phpunit.unit.mysql$PHPUNIT_CONFIG_SUFFIX.xml
 
       - name: Unit tests (PostgreSQL)
-        run: $PHPUNIT -c tests/phpunit.unit.postgres.xml
+        run: $PHPUNIT -c tests/phpunit.unit.postgres$PHPUNIT_CONFIG_SUFFIX.xml
